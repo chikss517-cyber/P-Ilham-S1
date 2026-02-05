@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  userID   Int      @id @default(autoincrement())
+  firstName String
+  lastName  String
+  email     String   @unique
+  password  String
+  role Role     @default(user)
+  createdAt DateTime @default(now())
+  tickets Ticket[]
+}
+
+model Event {
+  eventID     Int      @id @default(autoincrement())
+  eventName  String
+  eventDate  DateTime
+  venue     String
+  price     Float
+  image   String
+  seats   Seat[]
+  tickets Ticket[]
+}
+
+model Seat {
+  seatID   Int      @id @default(autoincrement())
+  seatNumber String
+  isAvailable Boolean @default(true)
+  eventID   Int
+  event Event @relation(fields: [eventID], references: [eventID])
+  tickets Ticket[]
+}
+
+model Ticket {
+  ticketID  Int      @id @default(autoincrement())
+  eventID   Int
+  userID    Int
+  seatID    Int
+  purchaseDate DateTime @default(now())
+  user User @relation(fields: [userID], references: [userID])
+  event Event @relation(fields: [eventID], references: [eventID])
+  seat Seat @relation(fields: [seatID], references: [seatID])
+}
+
+enum Role {
+  user
+  admin
+}
